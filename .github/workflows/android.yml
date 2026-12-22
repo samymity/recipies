@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - uses: actions/setup-java@v6
         with:
@@ -25,7 +25,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run android
-      - run: ./gradlew assembleDebug assembleRelease
+      - run: ./gradlew assembleRelease
         working-directory: android
       - uses: actions/upload-artifact@v7
         with:
@@ -44,7 +44,13 @@ jobs:
           nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
           timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
       - name: Try the app on the emulator
-        run: python3 scripts/smoke-test.py android/app/build/outputs/apk/debug/app-debug.apk
+        # Signed with a key made for this run only, because Android refuses unsigned apps.
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore test.keystore -alias test -keyalg RSA -storepass android -dname CN=Test
+          "$tools/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk test.apk
+          "$tools/apksigner" sign --ks test.keystore --ks-pass pass:android test.apk
+          python3 scripts/smoke-test.py test.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with:
