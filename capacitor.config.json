@@ -1,0 +1,11 @@
+{
+  "appId": "app.recipies.planner",
+  "appName": "My Recipes",
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
