@@ -13,7 +13,7 @@ Everything is stored on the phone and works offline. **Recipes > Backup** saves 
 
 ## Website
 
-Vercel builds the website from this repository on every push to the default branch. In Chrome on Android, **Install app** on the Today screen puts it on the home screen. On an iPhone, use Share > Add to Home Screen in Safari.
+GitHub Pages serves the website at <https://samymity.github.io/recipies/>, built from this repository on every push to the default branch. In Chrome on Android, **Install app** on the Today screen puts it on the home screen. On an iPhone, use Share > Add to Home Screen in Safari.
 
 Recipes belong to the address they were typed at, so moving the website to a new address needs a backup and restore.
 
