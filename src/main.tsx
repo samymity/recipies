@@ -9,10 +9,12 @@ import '@fontsource/mukta/devanagari-600.css';
 import './styles.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { prepareWebsite } from './device';
 import { load } from './store';
 
 const root = createRoot(document.getElementById('root')!);
 
+prepareWebsite();
 load().then(
   () => root.render(<App />),
   (e: unknown) => {

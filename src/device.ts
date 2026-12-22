@@ -2,7 +2,7 @@ import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 const native = Capacitor.isNativePlatform();
 
@@ -104,4 +104,46 @@ export function useKeepAwake() {
       void lock?.release();
     };
   }, []);
+}
+
+/** Chrome's offer to install the page as an app. It arrives once, soon after the page opens. */
+interface InstallPrompt extends Event {
+  prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+let installPrompt: InstallPrompt | null = null;
+const installListeners = new Set<() => void>();
+const setInstallPrompt = (prompt: InstallPrompt | null) => {
+  installPrompt = prompt;
+  installListeners.forEach((l) => l());
+};
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  setInstallPrompt(e as InstallPrompt);
+});
+window.addEventListener('appinstalled', () => setInstallPrompt(null));
+
+/** The function that installs the app, or null when it is installed already or the browser cannot. */
+export function useInstall(): (() => void) | null {
+  const prompt = useSyncExternalStore(
+    (l) => {
+      installListeners.add(l);
+      return () => installListeners.delete(l);
+    },
+    () => installPrompt,
+  );
+  if (!prompt) return null;
+  return () => {
+    // The browser accepts each offer only once.
+    setInstallPrompt(null);
+    void prompt.prompt();
+  };
+}
+
+/** Makes the website open offline and asks the browser not to clear the recipes when space runs low. */
+export function prepareWebsite() {
+  if (native || !import.meta.env.PROD || import.meta.env.MODE === 'preview') return;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch((e: unknown) => console.error(e));
+  if (matchMedia('(display-mode: standalone)').matches) void navigator.storage?.persist?.();
 }

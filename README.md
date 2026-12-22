@@ -7,7 +7,15 @@ An Android app for planning what to cook each morning and evening, and what to b
 - **Recipes**: a photo, ingredients with amounts, and numbered steps. Amounts change with the number of servings.
 - **Shopping**: the ingredients of every planned meal, added up and grouped by where you find them in the shop. The list can be shared as text.
 
+It is a website that a phone can install as an app, and also an Android app file (APK).
+
 Everything is stored on the phone and works offline. **Recipes > Backup** saves everything, photos included, to one file.
+
+## Website
+
+Vercel builds the website from this repository on every push to the default branch. In Chrome on Android, **Install app** on the Today screen puts it on the home screen. On an iPhone, use Share > Add to Home Screen in Safari.
+
+Recipes belong to the address they were typed at, so moving the website to a new address needs a backup and restore.
 
 ## Development
 
