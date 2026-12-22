@@ -47,6 +47,7 @@ jobs:
           keytool -genkeypair -keystore test.keystore -alias test -keyalg RSA -storepass android -dname CN=Test
           "$tools/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk test.apk
           "$tools/apksigner" sign --ks test.keystore --ks-pass pass:android test.apk
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           python3 scripts/smoke-test.py test.apk
       - name: Show the emulator log
         if: failure()

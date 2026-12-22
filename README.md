@@ -15,6 +15,7 @@ Everything is stored on the phone and works offline. **Recipes > Backup** saves 
 npm install
 npm run dev      # open in a browser
 npm test
+npm run build:preview   # one HTML file to try the app in any browser
 ```
 
 The app is React inside [Capacitor](https://capacitorjs.com). `npm run android` builds the web part and copies it into `android/`. After that, `./gradlew assembleDebug` in `android/` makes an app file (this needs Node 24, Java 21 and the Android SDK).

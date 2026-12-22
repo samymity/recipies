@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { Page } from '../App';
 import { today } from '../dates';
-import { shareFile } from '../device';
+import { canSaveFiles, shareFile } from '../device';
 import { sampleRecipes } from '../samples';
 import { createBackup, restoreBackup, saveRecipe, useStore } from '../store';
 import { Photo, Sheet, useToast } from '../ui';
@@ -68,9 +68,11 @@ export function RecipesScreen({ open }: { open: (p: Page) => void }) {
     <main className="screen">
       <div className="title-row">
         <h1>Recipes</h1>
-        <button className="text-button" onClick={() => setBackup(true)}>
-          Backup
-        </button>
+        {canSaveFiles && (
+          <button className="text-button" onClick={() => setBackup(true)}>
+            Backup
+          </button>
+        )}
       </div>
       {recipes.size ? (
         <>

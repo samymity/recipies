@@ -6,6 +6,9 @@ import { useEffect, useRef } from 'react';
 
 const native = Capacitor.isNativePlatform();
 
+/** The try-out page on claude.ai cannot save files. */
+export const canSaveFiles = import.meta.env.MODE !== 'preview';
+
 const backHandlers: (() => void)[] = [];
 
 /** Runs `handler` when the phone's back button is pressed, for as long as the component is on screen. */
