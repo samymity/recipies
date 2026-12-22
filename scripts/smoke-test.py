@@ -21,7 +21,7 @@ def screenshot(name: str) -> None:
 
 
 def find(text: str, timeout: int = 60) -> tuple[int, int]:
-    """Waits for something labelled exactly `text` and returns its centre."""
+    """Waits for something whose label is `text`, or starts with it, and returns its centre."""
     end = time.time() + timeout
     while time.time() < end:
         try:
@@ -30,8 +30,10 @@ def find(text: str, timeout: int = 60) -> tuple[int, int]:
         except (subprocess.CalledProcessError, ET.ParseError):
             time.sleep(1)
             continue
-        for node in tree.iter("node"):
-            if text in (node.get("text", "").strip(), node.get("content-desc", "").strip()):
+        labelled = [(node.get("text") or node.get("content-desc") or "", node) for node in tree.iter("node")]
+        # A button with several lines has one label for all of them, so an exact match is only preferred.
+        for label, node in sorted(labelled, key=lambda pair: pair[0].strip() != text):
+            if label.strip().startswith(text):
                 x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node.get("bounds", "")))
                 if x2 > x1 and y2 > y1:
                     return (x1 + x2) // 2, (y1 + y2) // 2

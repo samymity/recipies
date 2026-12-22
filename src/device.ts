@@ -42,7 +42,8 @@ export async function shareText(text: string): Promise<'shared' | 'copied' | 'ca
       return 'shared';
     } catch (e) {
       if (isCancel(e)) return 'cancelled';
-      throw e;
+      if (native) throw e;
+      // Some browsers offer sharing but refuse it inside a frame. Copying still works there.
     }
   }
   await navigator.clipboard.writeText(text);
