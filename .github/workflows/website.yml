@@ -2,6 +2,11 @@ name: Website
 
 on:
   push:
+  # While Settings > Pages > Source is "Deploy from a branch", GitHub also publishes the raw source on every push,
+  # which shows an empty page. This publishes the real website again right after. With "GitHub Actions" it never runs.
+  workflow_run:
+    workflows: [pages build and deployment]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
