@@ -6,8 +6,15 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 const native = Capacitor.isNativePlatform();
 
-/** The try-out page on claude.ai cannot save files. */
-export const canSaveFiles = import.meta.env.MODE !== 'preview';
+/** The try-out page on claude.ai can neither save files nor be installed. */
+export const isPreview = import.meta.env.MODE === 'preview';
+
+/** True when the app was opened from the home screen, so there is nothing left to install. */
+export const isInstalled =
+  native || matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true);
+
+// iPads present themselves as Macs, but Macs have no touch screen.
+export const isApple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 const backHandlers: (() => void)[] = [];
 
@@ -124,7 +131,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 window.addEventListener('appinstalled', () => setInstallPrompt(null));
 
-/** The function that installs the app, or null when it is installed already or the browser cannot. */
+/** The function that installs the app, or null while the browser has made no offer. */
 export function useInstall(): (() => void) | null {
   const prompt = useSyncExternalStore(
     (l) => {
@@ -143,7 +150,7 @@ export function useInstall(): (() => void) | null {
 
 /** Makes the website open offline and asks the browser not to clear the recipes when space runs low. */
 export function prepareWebsite() {
-  if (native || !import.meta.env.PROD || import.meta.env.MODE === 'preview') return;
+  if (native || !import.meta.env.PROD || isPreview) return;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch((e: unknown) => console.error(e));
-  if (matchMedia('(display-mode: standalone)').matches) void navigator.storage?.persist?.();
+  if (isInstalled) void navigator.storage?.persist?.();
 }

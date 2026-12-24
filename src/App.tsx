@@ -1,11 +1,13 @@
-import { BookOpen, CalendarDays, ShoppingBasket, Sun } from 'lucide-react';
+import { BookOpen, CalendarDays, Settings, ShoppingBasket, Sun } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { today, weekStart } from './dates';
-import { useBack } from './device';
+import { isPreview, useBack } from './device';
+import { InstallBanner } from './InstallBanner';
 import { DayScreen } from './screens/DayScreen';
 import { RecipeEditor } from './screens/RecipeEditor';
 import { RecipeScreen } from './screens/RecipeScreen';
 import { RecipesScreen } from './screens/RecipesScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
 import { ShoppingScreen } from './screens/ShoppingScreen';
 import { WeekScreen } from './screens/WeekScreen';
 import { Toast } from './ui';
@@ -15,7 +17,11 @@ const TABS = [
   { id: 'week', label: 'Week', Icon: CalendarDays },
   { id: 'recipes', label: 'Recipes', Icon: BookOpen },
   { id: 'shopping', label: 'Shopping', Icon: ShoppingBasket },
+  { id: 'settings', label: 'Settings', Icon: Settings },
 ] as const;
+
+// Nothing in Settings works on the try-out page.
+const SHOWN_TABS = TABS.filter(({ id }) => id !== 'settings' || !isPreview);
 
 type Tab = (typeof TABS)[number]['id'];
 
@@ -94,8 +100,10 @@ export function App() {
           )}
           {tab === 'recipes' && <RecipesScreen open={open} />}
           {tab === 'shopping' && <ShoppingScreen week={week} now={now} setWeek={setWeek} goWeek={() => setTab('week')} />}
+          {tab === 'settings' && <SettingsScreen />}
+          {tab === 'day' && <InstallBanner showHow={() => setTab('settings')} />}
           <nav className="tabs">
-            {TABS.map(({ id, label, Icon }) => (
+            {SHOWN_TABS.map(({ id, label, Icon }) => (
               <button
                 key={id}
                 aria-current={tab === id ? 'page' : undefined}

@@ -1,8 +1,7 @@
-import { Download, Moon, Plus, Sunrise } from 'lucide-react';
+import { Moon, Plus, Sunrise } from 'lucide-react';
 import { useState } from 'react';
 import { dayNumber, longDate, weekDays, weekdayShort, weekStart } from '../dates';
 import type { Page } from '../App';
-import { useInstall } from '../device';
 import { SLOTS, slotKey } from '../plan';
 import { useStore } from '../store';
 import type { Slot } from '../types';
@@ -13,18 +12,10 @@ export function DayScreen({ day, now, setDay, open }: { day: string; now: string
   const { recipes, plan } = useStore();
   const [picking, setPicking] = useState<Slot | null>(null);
 
-  const install = useInstall();
 
   return (
     <main className="screen day-screen">
-      <div className="title-row">
-        <h1>{day === now ? 'Today' : longDate(day)}</h1>
-        {install && (
-          <button className="button install" onClick={install}>
-            <Download size={20} /> Install app
-          </button>
-        )}
-      </div>
+      <h1>{day === now ? 'Today' : longDate(day)}</h1>
       <div className="day-strip" role="group" aria-label="Day">
         {weekDays(weekStart(day)).map((d) => (
           <button key={d} aria-pressed={d === day} aria-label={longDate(d)} className={d === now ? 'is-today' : undefined} onClick={() => setDay(d)}>
