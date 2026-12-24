@@ -35,3 +35,12 @@ jobs:
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v5
+      # One missing file would stop the website from installing and working offline.
+      - name: Check that every file is online
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          cd dist
+          find . -type f | sed 's|^\./||' | while read -r file; do
+            curl --fail --silent --show-error --retry 6 --retry-delay 5 --retry-all-errors --output /dev/null --write-out "%{http_code} %{content_type} $file\n" "$SITE$file"
+          done
