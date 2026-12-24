@@ -2,14 +2,10 @@ name: Website
 
 on:
   push:
-  # While Settings > Pages > Source is "Deploy from a branch", GitHub also publishes the raw source on every push,
-  # which shows an empty page. This publishes the real website again right after. With "GitHub Actions" it never runs.
-  workflow_run:
-    workflows: [pages build and deployment]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -34,6 +30,18 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # While Settings > Pages > Source is "Deploy from a branch", GitHub also publishes the raw source on every push,
+      # which shows an empty page. Publishing after that build has ended puts the real website on top.
+      # Remove this step once the source is "GitHub Actions".
+      - name: Wait for GitHub's own branch build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 30); do
+            left=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?event=dynamic&head_sha=$GITHUB_SHA" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+            [ "$left" = 0 ] && break
+            sleep 10
+          done
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
